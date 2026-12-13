@@ -1,19 +1,35 @@
-import os, pathlib, sys
+from dataclasses import dataclass
+from pathlib import Path
 
+@dataclass(frozen= True, kw_only= True)
+class ApplicationPaths:
+    """
+    Dataclass of resolved paths to be used by the application.
+    """
+    config: Path
+    user_config_file: Path
+    HSDIR: Path
+    hostname_path: Path
+    tor_data: Path
+    tor_binary: Path
+    app_binary: Path
+    database_file: Path
+    torrc: Path
+    libraries: Path 
 
-# All paths here to decouple config and path, and make this the source of truth everywhere.
+paths: ApplicationPaths | None = None
 
-APPDATA = os.getenv("APPDATA")
-HSDIR = os.path.join(APPDATA, "RelayX", "data", "HiddenService")
-RelayX_exe_location = pathlib.Path(sys.executable).parent # sys.executable returns python.exe's Location, But after compiling, It will point to RelayX.exe's Location.
+def initialize_paths(paths_object: object)-> None:
+    """
+    Initialize all the paths globally.
 
-LOCALAPPDATA = os.getenv("LOCALAPPDATA")
+    Note:
+    -----
+    Paths object should be an object with params similar to either:
+        - ApplicationPaths (src/config/paths)
+        - ResolvedPaths (platforms/paths/load_paths)
+    """
+    global paths
 
-torrc_path = os.path.join(APPDATA, "RelayX", "torrc")
-hostname_path = os.path.join(HSDIR, "hostname")
-tor_necessities = os.path.join(HSDIR, "tor_necessities")
-libs_dir = os.path.join(RelayX_exe_location, "..", "libs") 
-db_filepath = os.path.join(LOCALAPPDATA, "RelayX", "RelayX.db")
-
-tor_path = os.path.join(RelayX_exe_location, '..', "tor", "tor.exe" )
-relay_file = os.path.join(APPDATA, "RelayX", "Routing", "relay_list.json")
+    paths = ApplicationPaths(**paths_object.__dict__) # pyright: ignore[reportAny]
+    
